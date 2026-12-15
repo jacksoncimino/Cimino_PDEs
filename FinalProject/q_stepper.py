@@ -45,26 +45,46 @@ class time_stepper():
     def getH(self):
         return self.h
 
-    def _forward_euler(self, dt, t_init, t_max):
+    def _forward_euler(self, dt, t_init, t_max, animate):
         psi = self.psi0.copy()
         t_vals = np.arange(t_init, t_max, dt)
         I = sp.eye(self.H.shape[0], format='csr')
         A = (I - 1j*dt * self.H)
-        for t in t_vals:
+
+        if (animate):
+            psi_hist = np.zeros((len(t_vals) + 1, len(psi)), dtype=complex)
+            psi_hist[0] = psi
+
+        for n in range(len(t_vals)):
             psi = A @ psi
+            if (animate):
+                psi_hist[n+1] = psi
+
+        if (animate):
+            return psi_hist
 
         return psi
 
-    def _backward_euler(self, dt, t_init, t_max):
+    def _backward_euler(self, dt, t_init, t_max, animate):
         psi = self.psi0.copy()
         t_vals = np.arange(t_init+dt, t_max + dt/2, dt)
 
         I = sp.eye(self.H.shape[0], format='csr')
         A = I + 1j * dt * self.H
         solve = factorized(A.tocsc())
+
+        if (animate):
+            psi_hist = np.zeros((len(t_vals) + 1, len(psi)), dtype=complex)
+            psi_hist[0] = psi
         
-        for t in t_vals:
+        for n in range(len(t_vals)):
             psi = solve(psi)
+
+            if (animate):
+                psi_hist[n+1] = psi
+
+        if (animate):
+            return psi_hist
 
         return psi
 
